@@ -84,4 +84,42 @@ The cause is an unchecked return value.
 Not a leak from the program. The C library allocated it inside puts
 (crash_example.c:27) as an output buffer. It is "still reachable" because
 the library still holds a pointer to it. It was not freed because the
-program was killed by SIGSEGV before normal exit.
+
+
+## AI Correction Example
+
+### Tool used
+Google Gemini
+
+### Input given
+crash_example.c and the real Valgrind output (PID 828), asking for a
+line-by-line explanation.
+
+### What the AI said
+In the summary: the 4,096-byte block was "allocated during printf at
+line 27". In the line-by-line part: the same block comes from puts,
+because the compiler optimized the printf call into puts.
+
+### Why it was partially incorrect / inconsistent
+The two statements give different causes for the same block. The Valgrind
+trace shows `puts (ioputs.c:40)`, not printf. So the summary was imprecise.
+The explanation about the compiler optimization is plausible but the AI
+gave no evidence for it.
+
+### Correction
+The block was allocated by the C library inside puts, called from
+crash_example.c:27, as the stdout buffer. The source line is a printf, and
+the compiler turned it into a puts call. The source line is a printf, and I confirmed with sed -n '27p'
+that line 27 is a printf with a constant string ending in \n. The compiler
+turned it into a puts call, which is why Valgrind shows puts.
+
+### How I verified it
+Valgrind trace line: `by 0x48E0E6B: puts (ioputs.c:40)` and
+`by 0x10925E: main (crash_example.c:27)`. I also checked line 27 of
+crash_example.c with sed.
+
+## Note: macOS vs Linux
+
+In Task 1 (macOS), b[2] printed 7 after free(a). Under Valgrind on Linux
+(glibc), b[2] printed 22. Both are undefined behavior: the value after free
+depends on the allocator. Valgrind reports the access as invalid in both cases.
