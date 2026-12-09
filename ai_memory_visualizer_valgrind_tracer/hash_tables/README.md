@@ -82,4 +82,4 @@ valgrind --leak-check=full ./a
 
 ## Author
 
-Aisha Meteb - [GitHub](https://github.com/your-aishameteb-hub)
+Aisha Meteb - [GitHub](https://github.com/aishameteb-hub)
