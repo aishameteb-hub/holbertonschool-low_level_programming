@@ -84,10 +84,11 @@ int store_delete(store_t *st, const char *id, session_t **out)
 				st->head = cur->next;
 
 			if (out)
-				*out = cur->sess;
+	*out = cur->sess;     /* الملكية تنتقل إلى المتصل */
+            else
+	session_destroy(cur->sess);
 
-			session_destroy(cur->sess);
-			free(cur);
+    free(cur);                /* العقدة فقط، دائماً */
 			return 1;
 		}
 		prev = cur;
